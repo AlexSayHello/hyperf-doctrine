@@ -15,7 +15,7 @@ class EntityManager extends EntityManagerDecorator
      * @param mixed $className
      * @return EntityRepository
      */
-    public function getRepository($className)
+    public function getRepository($className): EntityRepository
     {
         return $this->wrapped->getRepository($className);
     }

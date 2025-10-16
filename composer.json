@@ -24,8 +24,8 @@
     }
   },
   "require": {
-    "php": ">=8.0",
-    "doctrine/orm": "^2.15.0",
+    "php": ">=8.1",
+    "doctrine/orm": "^3",
     "hyperf/cache": "^3.0",
     "hyperf/config": "^3.0",
     "hyperf/db-connection": "^3.0",
@@ -55,6 +55,7 @@
   },
   "scripts": {
     "test": "@php tests/phpunit-adaptor run",
+    "test-raw": "co-phpunit -c phpunit.xml --colors=always",
     "analyse": "phpstan analyse --memory-limit 1024M -l 0 ./src",
     "cs-fix": "php-cs-fixer fix $1"
   },

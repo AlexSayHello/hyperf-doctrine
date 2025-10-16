@@ -8,16 +8,16 @@ use Doctrine\Common\Collections\AbstractLazyCollection;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\Common\Collections\Selectable;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\EntityRepository as DoctrineEntityRepository;
 use Doctrine\ORM\LazyCriteriaCollection;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\QueryBuilder;
-use Doctrine\Persistence\ObjectRepository;
 use Hyperf\Doctrine\EntityManagerFactory;
 
 /**
- * @see \Doctrine\ORM\EntityRepository
+ * @see DoctrineEntityRepository
  */
-class EntityRepository implements ObjectRepository, Selectable
+class EntityRepository extends DoctrineEntityRepository
 {
     protected string $entityName = '';
 
@@ -37,14 +37,14 @@ class EntityRepository implements ObjectRepository, Selectable
             ->from($this->entityName, $alias, $indexBy);
     }
 
-    public function matching(Criteria $criteria): AbstractLazyCollection
+    public function matching(Criteria $criteria): AbstractLazyCollection&Selectable
     {
         $persister = $this->getEntityManager()->getUnitOfWork()->getEntityPersister($this->entityName);
 
         return new LazyCriteriaCollection($persister, $criteria);
     }
 
-    public function find($id, $lockMode = null, $lockVersion = null): object|null
+    public function find($id, $lockMode = null, $lockVersion = null): ?object
     {
         return $this->getEntityManager()->find($this->entityName, $id, $lockMode, $lockVersion);
     }
@@ -61,7 +61,7 @@ class EntityRepository implements ObjectRepository, Selectable
         return $persister->loadAll($criteria, $orderBy, $limit, $offset);
     }
 
-    public function findOneBy(array $criteria, array|null $orderBy = null): object|null
+    public function findOneBy(array $criteria, ?array $orderBy = null): ?object
     {
         $persister = $this->getEntityManager()->getUnitOfWork()->getEntityPersister($this->entityName);
 

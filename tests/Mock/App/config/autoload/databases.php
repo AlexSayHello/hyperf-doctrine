@@ -7,7 +7,7 @@ use function Hyperf\Support\env;
 return [
     'default' => [
         'driver' => env('DB_DRIVER', 'mysql'),
-        'host' => env('DB_HOST', '127.0.0.1'),
+        'host' => env('DB_HOST', 'db-test'),
         'database' => env('DB_DATABASE', 'doctrine-test'),
         'port' => env('DB_PORT', 3307),
         'username' => env('DB_USERNAME', 'root'),

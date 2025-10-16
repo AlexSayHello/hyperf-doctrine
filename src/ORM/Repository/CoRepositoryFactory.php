@@ -9,6 +9,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Repository\RepositoryFactory;
 use Doctrine\Persistence\ObjectRepository;
 use Hyperf\Context\Context;
+use Hyperf\Contract\ContainerInterface;
 use Hyperf\Doctrine\EntityManagerFactory;
 use Hyperf\Doctrine\ORM\EntityRepository;
 
@@ -57,5 +58,13 @@ class CoRepositoryFactory implements RepositoryFactory
         }
 
         return $repository;
+    }
+
+    public function __invoke(ContainerInterface $container, array $parameters = []): EntityRepository
+    {
+        $factory = $container->get(CoRepositoryFactory::class);
+        $em = $container->get(EntityManagerInterface::class);
+
+        return $factory->getRepository($em, $parameters['entity']);
     }
 }

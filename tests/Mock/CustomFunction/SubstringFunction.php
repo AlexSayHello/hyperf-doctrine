@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace HyperfTest\Mock\CustomFunction;
 
 use Doctrine\ORM\Query\AST\Functions\FunctionNode;
-use Doctrine\ORM\Query\Lexer;
 use Doctrine\ORM\Query\Parser;
 use Doctrine\ORM\Query\SqlWalker;
+use Doctrine\ORM\Query\TokenType;
 
 class SubstringFunction extends FunctionNode
 {
@@ -17,29 +17,29 @@ class SubstringFunction extends FunctionNode
 
     public $lengthExpression;
 
-    public function getSql(SqlWalker $sqlWalker)
+    public function getSql(SqlWalker $sqlWalker): string
     {
-        return 'SUBSTRING(' .
-            $sqlWalker->walkArithmeticPrimary($this->stringExpression) . ', ' .
-            $sqlWalker->walkArithmeticPrimary($this->startPosExpression) .
-            ($this->lengthExpression !== null ? ', ' . $sqlWalker->walkArithmeticPrimary($this->lengthExpression) : '') .
-            ')';
+        return 'SUBSTRING('
+            . $sqlWalker->walkArithmeticPrimary($this->stringExpression) . ', '
+            . $sqlWalker->walkArithmeticPrimary($this->startPosExpression)
+            . ($this->lengthExpression !== null ? ', ' . $sqlWalker->walkArithmeticPrimary($this->lengthExpression) : '')
+            . ')';
     }
 
-    public function parse(Parser $parser)
+    public function parse(Parser $parser): void
     {
-        $parser->match(Lexer::T_IDENTIFIER); // SUBSTRING
-        $parser->match(Lexer::T_OPEN_PARENTHESIS);
+        $parser->match(TokenType::T_IDENTIFIER); // SUBSTRING
+        $parser->match(TokenType::T_OPEN_PARENTHESIS);
 
         $this->stringExpression = $parser->ArithmeticPrimary();
-        $parser->match(Lexer::T_COMMA);
+        $parser->match(TokenType::T_COMMA);
         $this->startPosExpression = $parser->ArithmeticPrimary();
 
-        if ($parser->getLexer()->isNextToken(Lexer::T_COMMA)) {
-            $parser->match(Lexer::T_COMMA);
+        if ($parser->getLexer()->isNextToken(TokenType::T_COMMA)) {
+            $parser->match(TokenType::T_COMMA);
             $this->lengthExpression = $parser->ArithmeticPrimary();
         }
 
-        $parser->match(Lexer::T_CLOSE_PARENTHESIS);
+        $parser->match(TokenType::T_CLOSE_PARENTHESIS);
     }
 }

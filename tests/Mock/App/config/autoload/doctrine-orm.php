@@ -14,7 +14,9 @@ use HyperfTest\Mock\CustomFunction\SubstringFunction;
 return [
     'default' => [
         'configuration' => [
-            'paths' => [BASE_PATH . '/app'],
+            'mapping' => [
+                'paths' => [BASE_PATH . '/tests/Mock/Entity'],
+            ],
             'isDevMode' => false,
             'proxyDir' => BASE_PATH . '/runtime/doctrine-orm',
             'cache' => [
@@ -26,7 +28,6 @@ return [
                     ],
                 ],
             ],
-
             'metadataCache' => null,
             'queryCache' => null,
             'resultCache' => null,

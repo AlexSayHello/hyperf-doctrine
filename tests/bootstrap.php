@@ -3,8 +3,11 @@
 declare(strict_types=1);
 
 use Hyperf\Context\ApplicationContext;
+use Hyperf\Di\ClassLoader;
 use Hyperf\Di\Container;
 use Hyperf\Di\Definition\DefinitionSourceFactory;
+use Hyperf\Di\ScanHandler\NullScanHandler;
+use Swoole\Runtime;
 
 require_once dirname(dirname(__FILE__)) . '/vendor/autoload.php';
 
@@ -12,10 +15,14 @@ require_once dirname(dirname(__FILE__)) . '/vendor/autoload.php';
 ! defined('BASE_MOCK_PATH') && define('BASE_MOCK_PATH', dirname(__DIR__, 1) . '/tests/Mock');
 if (extension_loaded('swoole')) {
     ! defined('SWOOLE_HOOK_FLAGS') && define('SWOOLE_HOOK_FLAGS', SWOOLE_HOOK_ALL);
-    Swoole\Runtime::enableCoroutine(true);
+    Runtime::enableCoroutine(1);
 }
 
-Hyperf\Di\ClassLoader::init(null, BASE_MOCK_PATH . '/App/config/');
+ClassLoader::init(
+    null,
+    BASE_MOCK_PATH . '/App/config/',
+    new NullScanHandler()
+);
 
 $container = new Container((new DefinitionSourceFactory())());
 ApplicationContext::setContainer($container);

@@ -37,20 +37,6 @@ class CustomRepositoryTest extends AbstractTestCase
         );
     }
 
-    public static function coroutineUpdateProvider(): array
-    {
-        return [
-            [
-                function (AbstractUser $user) {
-                    $res = ApplicationContext::getContainer()->get(UserRepository::class)->findByUserName($user->getUserName());
-                    self::assertCount(1, $res);
-                    return array_pop($res);
-                },
-                UserWithRepository::class,
-            ],
-        ];
-    }
-
     /**
      * @dataProvider coroutineUpdateProvider
      * @param callable<User> $query
@@ -67,5 +53,19 @@ class CustomRepositoryTest extends AbstractTestCase
         );
 
         DataTestHelper::truncateTable('user');
+    }
+
+    public static function coroutineUpdateProvider(): array
+    {
+        return [
+            [
+                function (AbstractUser $user) {
+                    $res = ApplicationContext::getContainer()->get(UserRepository::class)->findByUserName($user->getUserName());
+                    self::assertCount(1, $res);
+                    return array_pop($res);
+                },
+                UserWithRepository::class,
+            ],
+        ];
     }
 }

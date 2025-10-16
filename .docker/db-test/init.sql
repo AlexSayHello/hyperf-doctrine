@@ -1,4 +1,4 @@
-CREATE SCHEMA `hyperf`
+CREATE SCHEMA IF NOT EXISTS `hyperf`;
 
 
 --
@@ -10,7 +10,7 @@ CREATE TABLE `user` (
                         `id` INT AUTO_INCREMENT NOT NULL,
                         `name` VARCHAR(255) NOT NULL,
                         `gender` SMALLINT NOT NULL,
-                        `version` INT NOT NULL,
+                        `version` INT NOT NULL default 0,
                         `deletedAt` DATETIME DEFAULT NULL,
                         PRIMARY KEY(`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE `utf8mb4_unicode_ci` ENGINE = InnoDB;

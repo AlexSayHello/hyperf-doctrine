@@ -32,5 +32,5 @@ use Symfony\Component\Console\Application;
 })();
 
 $app = new Application();
-$app->add(new AdapterCommand());
+$app->add(new AdapterCommand('run'));
 $app->run();

@@ -5,9 +5,16 @@ declare(strict_types=1);
 namespace Hyperf\Doctrine\ORM;
 
 use Doctrine\ORM\Configuration;
+use Doctrine\ORM\Mapping\Driver\AttributeDriver;
+use Doctrine\ORM\Mapping\Driver\XmlDriver;
+use Doctrine\Persistence\Mapping\Driver\MappingDriver;
+use Doctrine\Persistence\Mapping\Driver\PHPDriver;
+use Doctrine\Persistence\Mapping\Driver\StaticPHPDriver;
 use Hyperf\Context\ApplicationContext;
 use Hyperf\Contract\ConfigInterface;
 use Hyperf\Doctrine\ORM\Repository\CoRepositoryFactory;
+use Psr\Container\ContainerExceptionInterface;
+use Psr\Container\NotFoundExceptionInterface;
 use RuntimeException;
 
 class ORMSetup
@@ -29,13 +36,15 @@ class ORMSetup
         $configurationConfig = self::getConfig($poolName)['configuration'];
         $cache = (isset($configurationConfig['cache']) && $configurationConfig['cache']) ? ApplicationContext::getContainer()->make($configurationConfig['cache']['class'], $configurationConfig['cache']['constructor']) : null;
 
-        $configuration = \Doctrine\ORM\ORMSetup::createAttributeMetadataConfiguration(
-            paths: $configurationConfig['paths'],
+        $configuration = \Doctrine\ORM\ORMSetup::createConfig(
             isDevMode: $configurationConfig['isDevMode'],
-            proxyDir: $configurationConfig['proxyDir'],
-            cache: $cache
+            cache: $cache,
         );
 
+        $configuration->setMetadataDriverImpl(self::createMappingDriver($configurationConfig['mapping'] ?? []));
+        $configuration->setProxyDir($configurationConfig['proxyDir']);
+        $configuration->setProxyNamespace('DoctrineProxies');
+        $configuration->setAutoGenerateProxyClasses($configurationConfig['isDevMode']);
         $configuration->setRepositoryFactory(new CoRepositoryFactory());
         $configuration->setDefaultRepositoryClassName(EntityRepository::class);
 
@@ -50,6 +59,34 @@ class ORMSetup
         }
 
         return $configuration;
+    }
+
+    /**
+     * Creates a mapping driver based on framework config.
+     *
+     * @throws ContainerExceptionInterface
+     * @throws NotFoundExceptionInterface
+     */
+    public static function createMappingDriver(array $mappingConfig): MappingDriver
+    {
+        $driver = $mappingConfig['driver'] ?? 'attribute';
+        $paths = $mappingConfig['paths'] ?? [];
+
+        $tryLoadFromContainer = function ($driver) {
+            $container = ApplicationContext::getContainer();
+
+            return $container->has($driver)
+                ? $container->get($driver)
+                : throw new RuntimeException("Cannot find a valid driver for {$driver}");
+        };
+
+        return match ($driver) {
+            'attribute' => new AttributeDriver($paths),
+            'xml' => new XmlDriver($paths),
+            'php' => new PHPDriver($paths),
+            'php-static' => new StaticPHPDriver($paths),
+            default => $tryLoadFromContainer($driver),
+        };
     }
 
     public static function buildFilters(string $poolName, Configuration $configuration, EntityManager $em): void

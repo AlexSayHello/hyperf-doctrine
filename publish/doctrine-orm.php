@@ -20,6 +20,10 @@ return [
                     ],
                 ],
             ],
+            'mapping' => [
+                'paths' => [BASE_PATH . '/app/Entity'],
+                'driver' => 'php'
+            ],
             'metadataCache' => null,
             'queryCache' => null,
             'resultCache' => null,

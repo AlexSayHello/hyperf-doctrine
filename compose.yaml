@@ -1,0 +1,46 @@
+version: '3'
+
+services:
+  hyperf-doctrine-tester:
+    # Imagen oficial de Hyperf con PHP 8.4 y Swoole
+    image: hyperf/hyperf:8.2-alpine-v3.18-dev-v6
+    container_name: 'hyperf-doctrine-tester'
+    working_dir: /app
+    # Variables de entorno para conectar con los otros servicios
+    command: sleep infinity
+    environment:
+      - APP_ENV=dev
+      - DB_HOST=db-test
+      - DB_PORT=3306
+      - DB_DATABASE=hyperf
+      - DB_USERNAME=hyperf
+      - DB_PASSWORD=secret
+      - REDIS_HOST=redis-test
+      - REDIS_PORT=6380
+    volumes:
+      - .:/app
+    security_opt:
+      - seccomp:unconfined
+
+  db-test:
+    image: mysql:8.0
+    container_name: db-test
+    # Usamos un puerto diferente en el host (3307) para evitar conflictos si necesitas acceder a ambas
+    volumes:
+      - .docker/db-test:/docker-entrypoint-initdb.d
+    ports:
+      - "3307:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=root
+      - MYSQL_DATABASE=hyperf # <-- Base de datos con nombre diferente
+      - MYSQL_USER=hyperf
+      - MYSQL_PASSWORD=secret
+
+  redis-test:
+    image: redis:alpine
+    container_name: redis-test
+    # Usamos un puerto diferente en el host (6380) para evitar conflictos
+    ports:
+      - "6380:6379"
+    # Al igual que con db-test, NO usamos un volumen para que sea efímero
+    # y se reinicie en cada 'down' y 'up'.

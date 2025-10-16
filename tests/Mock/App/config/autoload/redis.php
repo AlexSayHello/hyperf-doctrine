@@ -6,10 +6,10 @@ use function Hyperf\Support\env;
 
 return [
     'default' => [
-        'host' => env('REDIS_HOST', 'localhost'),
+        'host' => 'redis-test',
         'auth' => env('REDIS_AUTH', null),
-        'port' => (int) env('REDIS_PORT', 6379),
-        'db' => (int) env('REDIS_DB', 0),
+        'port' => 6379,
+        'db' => (int) env('REDIS_DB', 1),
         'pool' => [
             'min_connections' => 1,
             'max_connections' => 10,

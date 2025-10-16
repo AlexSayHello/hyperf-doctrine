@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Hyperf\Doctrine\DBAL\Driver\PDO;
 
+use Doctrine\DBAL\Driver\Connection;
 use Doctrine\DBAL\Driver\PDO\Exception;
 use Doctrine\DBAL\Driver\PDO\Result;
 use Doctrine\DBAL\Driver\PDO\Statement;
 use Doctrine\DBAL\Driver\Result as ResultInterface;
-use Doctrine\DBAL\Driver\ServerInfoAwareConnection;
 use Doctrine\DBAL\Driver\Statement as StatementInterface;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\Deprecations\Deprecation;
@@ -18,7 +18,7 @@ use PDO;
 use PDOException;
 use PDOStatement;
 
-class HyperfDatabaseConnection implements ServerInfoAwareConnection
+class HyperfDatabaseConnection implements Connection
 {
     use DetectsLostConnections;
 
@@ -34,7 +34,7 @@ class HyperfDatabaseConnection implements ServerInfoAwareConnection
         return $this->connection;
     }
 
-    public function getServerVersion()
+    public function getServerVersion(): string
     {
         return $this->connection->getPdo()->getAttribute(PDO::ATTR_SERVER_VERSION);
     }
@@ -87,12 +87,21 @@ class HyperfDatabaseConnection implements ServerInfoAwareConnection
         return new Result($stmt);
     }
 
-    public function quote($value, $type = ParameterType::STRING)
+    public function quote($value, $type = ParameterType::STRING): string
     {
-        return $this->connection->getPdo()->quote($value, $type);
+        $pdoType = match ($type) {
+            ParameterType::NULL => PDO::PARAM_NULL,
+            ParameterType::INTEGER => PDO::PARAM_INT,
+            ParameterType::STRING => PDO::PARAM_STR,
+            ParameterType::BINARY => PDO::PARAM_LOB,
+            ParameterType::BOOLEAN => PDO::PARAM_BOOL,
+            ParameterType::ASCII => PDO::PARAM_STR_CHAR,
+        };
+
+        return $this->connection->getPdo()->quote($value, $pdoType);
     }
 
-    public function lastInsertId($name = null)
+    public function lastInsertId($name = null): int|string
     {
         try {
             if ($name === null) {
@@ -111,7 +120,7 @@ class HyperfDatabaseConnection implements ServerInfoAwareConnection
         }
     }
 
-    public function beginTransaction(): bool
+    public function beginTransaction(): void
     {
         try {
             $this->connection->getPdo()->beginTransaction();
@@ -120,17 +129,14 @@ class HyperfDatabaseConnection implements ServerInfoAwareConnection
                 $this->connection->getPdo()->beginTransaction();
             });
         }
-
-        return true;
     }
 
-    public function commit(): bool
+    public function commit(): void
     {
         $this->connection->getPdo()->commit();
-        return true;
     }
 
-    public function rollBack(): bool
+    public function rollBack(): void
     {
         try {
             $this->connection->getPdo()->rollBack();
@@ -139,8 +145,11 @@ class HyperfDatabaseConnection implements ServerInfoAwareConnection
                 $this->connection->getPdo()->rollBack();
             });
         }
+    }
 
-        return true;
+    public function getNativeConnection()
+    {
+        return $this->connection->getPdo();
     }
 
     /**
