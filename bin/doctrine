@@ -1,0 +1,24 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use Doctrine\ORM\Tools\Console\ConsoleRunner;
+use Doctrine\ORM\Tools\Console\EntityManagerProvider\SingleManagerProvider;
+use Hyperf\Doctrine\EntityManagerFactory;
+
+// replace with path to your own project bootstrap file
+require_once __DIR__ . '/../tests/bootstrap.php';
+
+// replace with mechanism to retrieve EntityManager in your app
+$entityManager = EntityManagerFactory::getManager('default');
+
+$commands = [
+    // If you want to add your own custom console commands,
+    // you can do so here.
+];
+
+ConsoleRunner::run(
+    new SingleManagerProvider($entityManager),
+    $commands
+);
