@@ -75,6 +75,6 @@ class EntityRepository extends DoctrineEntityRepository
 
     public function getEntityManager(): EntityManagerInterface
     {
-        return $this->em ?: EntityManagerFactory::getManager($this->poolName);
+        return EntityManagerFactory::getManager($this->poolName);
     }
 }

@@ -14,6 +14,7 @@ use Hyperf\Context\Context;
 use Hyperf\Doctrine\EventManager\EventManager;
 use Hyperf\Doctrine\ORM\EntityManager;
 use Hyperf\Doctrine\ORM\ORMSetup;
+use Hyperf\Logger\LoggerFactory;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use RuntimeException;
 
@@ -41,6 +42,7 @@ class EntityManagerFactory
         ORMSetup::buildCustomFunctions($poolName, $configuration);
 
         Context::set(static::getManagerKey($poolName), $em);
+
 
         return $em;
     }

@@ -7,6 +7,7 @@ namespace Hyperf\Doctrine\ORM;
 use Doctrine\ORM\Configuration;
 use Doctrine\ORM\Mapping\Driver\AttributeDriver;
 use Doctrine\ORM\Mapping\Driver\XmlDriver;
+use Doctrine\ORM\Mapping\UnderscoreNamingStrategy;
 use Doctrine\Persistence\Mapping\Driver\MappingDriver;
 use Doctrine\Persistence\Mapping\Driver\PHPDriver;
 use Doctrine\Persistence\Mapping\Driver\StaticPHPDriver;
@@ -47,6 +48,8 @@ class ORMSetup
         $configuration->setAutoGenerateProxyClasses($configurationConfig['isDevMode']);
         $configuration->setRepositoryFactory(new CoRepositoryFactory());
         $configuration->setDefaultRepositoryClassName(EntityRepository::class);
+        $configuration->enableNativeLazyObjects(true);
+        $configuration->setNamingStrategy(new UnderscoreNamingStrategy());
 
         if (isset($configurationConfig['metadataCache']) && $configurationConfig['metadataCache']) {
             $configuration->setMetadataCache(ApplicationContext::getContainer()->make($configurationConfig['metadataCache']['class'], $configurationConfig['metadataCache']['constructor']));

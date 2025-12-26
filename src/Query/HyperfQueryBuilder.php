@@ -33,8 +33,8 @@ class HyperfQueryBuilder extends BaseBuilder
     public function __construct(
         protected EntityManagerInterface $em,
         ConnectionInterface $connection,
-        Grammar $grammar = null,
-        Processor $processor = null,
+        ?Grammar $grammar = null,
+        ?Processor $processor = null,
     ) {
         parent::__construct($connection, $grammar, $processor);
     }
@@ -57,12 +57,12 @@ class HyperfQueryBuilder extends BaseBuilder
      * @param mixed $table Entity class name
      * @return HyperfQueryBuilder
      */
-    public function from($table, string $alias = null)
+    public function from($table, ?string $alias = null)
     {
         return parent::from($this->alias($table, $alias));
     }
 
-    public function alias($table, string $alias = null): string
+    public function alias($table, ?string $alias = null): string
     {
         if (empty($alias)) {
             throw new InvalidArgumentException('Table alias must be set in DQL.');
