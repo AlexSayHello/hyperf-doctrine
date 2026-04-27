@@ -7,19 +7,25 @@ namespace Hyperf\Doctrine\ORM;
 use Doctrine\ORM\Configuration;
 use Doctrine\ORM\Mapping\Driver\AttributeDriver;
 use Doctrine\ORM\Mapping\Driver\XmlDriver;
+use Doctrine\ORM\Mapping\NamingStrategy;
 use Doctrine\ORM\Mapping\UnderscoreNamingStrategy;
 use Doctrine\Persistence\Mapping\Driver\MappingDriver;
 use Doctrine\Persistence\Mapping\Driver\PHPDriver;
 use Doctrine\Persistence\Mapping\Driver\StaticPHPDriver;
 use Hyperf\Context\ApplicationContext;
+use Hyperf\Context\Context;
 use Hyperf\Contract\ConfigInterface;
 use Hyperf\Doctrine\ORM\Repository\CoRepositoryFactory;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
+use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 class ORMSetup
 {
+    private static ?MappingDriver $cachedMappingDriver = null;
+    private static ?NamingStrategy $namingStrategy = null;
+
     public static function getConfig(string $poolName): array
     {
         $config = ApplicationContext::getContainer()->get(ConfigInterface::class);
@@ -42,14 +48,16 @@ class ORMSetup
             cache: $cache,
         );
 
-        $configuration->setMetadataDriverImpl(self::createMappingDriver($configurationConfig['mapping'] ?? []));
+        $configuration->setMetadataDriverImpl(self::createMappingDriver($poolName,$configurationConfig['mapping'] ?? []));
         $configuration->setProxyDir($configurationConfig['proxyDir']);
         $configuration->setProxyNamespace('DoctrineProxies');
         $configuration->setAutoGenerateProxyClasses($configurationConfig['isDevMode']);
         $configuration->setRepositoryFactory(new CoRepositoryFactory());
         $configuration->setDefaultRepositoryClassName(EntityRepository::class);
         $configuration->enableNativeLazyObjects(true);
-        $configuration->setNamingStrategy(new UnderscoreNamingStrategy());
+        $configuration->setNamingStrategy(
+            self::$namingStrategy = self::$namingStrategy ?? new UnderscoreNamingStrategy()
+        );
 
         if (isset($configurationConfig['metadataCache']) && $configurationConfig['metadataCache']) {
             $configuration->setMetadataCache(ApplicationContext::getContainer()->make($configurationConfig['metadataCache']['class'], $configurationConfig['metadataCache']['constructor']));
@@ -70,8 +78,12 @@ class ORMSetup
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface
      */
-    public static function createMappingDriver(array $mappingConfig): MappingDriver
+    public static function createMappingDriver(string $poolName, array $mappingConfig): MappingDriver
     {
+        if ($driver = self::$cachedMappingDriver) {
+            return $driver;
+        }
+
         $driver = $mappingConfig['driver'] ?? 'attribute';
         $paths = $mappingConfig['paths'] ?? [];
 
@@ -83,13 +95,18 @@ class ORMSetup
                 : throw new RuntimeException("Cannot find a valid driver for {$driver}");
         };
 
-        return match ($driver) {
+        ApplicationContext::getContainer()
+            ->get(LoggerInterface::class)->info('Built new cached mapping driver');
+
+        $driver = match ($driver) {
             'attribute' => new AttributeDriver($paths),
             'xml' => new XmlDriver($paths),
             'php' => new PHPDriver($paths),
             'php-static' => new StaticPHPDriver($paths),
             default => $tryLoadFromContainer($driver),
         };
+
+        return self::$cachedMappingDriver = $driver;
     }
 
     public static function buildFilters(string $poolName, Configuration $configuration, EntityManager $em): void
