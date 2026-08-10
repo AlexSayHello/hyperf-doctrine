@@ -16,6 +16,7 @@ use Hyperf\Context\ApplicationContext;
 use Hyperf\Context\Context;
 use Hyperf\Contract\ConfigInterface;
 use Hyperf\Doctrine\ORM\Repository\CoRepositoryFactory;
+use Hypervision\Component\Doctrine\Hydrator\StaticHydrator;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Psr\Log\LoggerInterface;
@@ -58,6 +59,10 @@ class ORMSetup
         $configuration->setNamingStrategy(
             self::$namingStrategy = self::$namingStrategy ?? new UnderscoreNamingStrategy()
         );
+
+        $configuration->setCustomHydrationModes([
+            'STATIC' => StaticHydrator::class,
+        ]);
 
         if (isset($configurationConfig['metadataCache']) && $configurationConfig['metadataCache']) {
             $configuration->setMetadataCache(ApplicationContext::getContainer()->make($configurationConfig['metadataCache']['class'], $configurationConfig['metadataCache']['constructor']));
